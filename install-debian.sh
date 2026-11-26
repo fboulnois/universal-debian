@@ -6,6 +6,8 @@
 
 set -eu
 
+DEBIAN_CODENAME="${DEBIAN_CODENAME:-$(. /etc/os-release && echo "${VERSION_CODENAME}")}"
+
 do_upgrade() {
   for SOURCES in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
     if [ -f "${SOURCES}" ]; then
@@ -96,7 +98,7 @@ install_docker() {
   curl -s https://download.docker.com/linux/debian/gpg -o "${DOCKER_GPGFILE}"
   echo "${DOCKER_SHA256}  ${DOCKER_GPGFILE}" | sha256sum -c -
   sudo install -m 644 "${DOCKER_GPGFILE}" "${DOCKER_KEYRING}" && rm "${DOCKER_GPGFILE}"
-  echo "deb [signed-by=${DOCKER_KEYRING}] https://download.docker.com/linux/debian trixie stable" | sudo tee /etc/apt/sources.list.d/docker.list
+  echo "deb [signed-by=${DOCKER_KEYRING}] https://download.docker.com/linux/debian ${DEBIAN_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list
   sudo apt-get update && sudo apt-get install -y docker-ce
 }
 
