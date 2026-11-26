@@ -7,6 +7,7 @@
 set -eu
 
 DEBIAN_CODENAME="${DEBIAN_CODENAME:-$(. /etc/os-release && echo "${VERSION_CODENAME}")}"
+DEBIAN_ARCH="${DEBIAN_ARCH:-$(dpkg --print-architecture)}"
 
 do_upgrade() {
   for SOURCES in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
@@ -98,7 +99,7 @@ install_docker() {
   curl -s https://download.docker.com/linux/debian/gpg -o "${DOCKER_GPGFILE}"
   echo "${DOCKER_SHA256}  ${DOCKER_GPGFILE}" | sha256sum -c -
   sudo install -m 644 "${DOCKER_GPGFILE}" "${DOCKER_KEYRING}" && rm "${DOCKER_GPGFILE}"
-  echo "deb [signed-by=${DOCKER_KEYRING}] https://download.docker.com/linux/debian ${DEBIAN_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list
+  echo "deb [arch=${DEBIAN_ARCH} signed-by=${DOCKER_KEYRING}] https://download.docker.com/linux/debian ${DEBIAN_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list
   sudo apt-get update && sudo apt-get install -y docker-ce
 }
 
@@ -122,7 +123,7 @@ install_nvctk() {
   curl -s https://nvidia.github.io/libnvidia-container/gpgkey -o "${NVCTK_GPGFILE}"
   echo "${NVCTK_SHA256}  ${NVCTK_GPGFILE}" | sha256sum -c -
   sudo install -m 644 "${NVCTK_GPGFILE}" "${NVCTK_KEYRING}" && rm "${NVCTK_GPGFILE}"
-  echo "deb [signed-by=${NVCTK_KEYRING}] https://nvidia.github.io/libnvidia-container/stable/deb/amd64 /" | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+  echo "deb [arch=${DEBIAN_ARCH} signed-by=${NVCTK_KEYRING}] https://nvidia.github.io/libnvidia-container/stable/deb/${DEBIAN_ARCH} /" | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
   sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
   sudo nvidia-ctk runtime configure --runtime=docker
 }
