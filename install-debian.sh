@@ -46,7 +46,7 @@ install_dev() {
 setup_rust() {
   cd "$HOME"
   RUST_SHA256="d890e2fef6fa991b19cde2e608199bc1dca4e37f41f884edf8849ff693048de6"
-  curl -O https://raw.githubusercontent.com/rust-lang/rustup/1.29.3/rustup-init.sh
+  curl -LO https://raw.githubusercontent.com/rust-lang/rustup/1.29.3/rustup-init.sh
   echo "${RUST_SHA256}  rustup-init.sh" | sha256sum -c -
   sh rustup-init.sh -y && rm rustup-init.sh
   "$HOME/.cargo/bin/cargo" install --locked cargo-deny cargo-llvm-cov cargo-msrv
@@ -55,24 +55,24 @@ setup_rust() {
   fi
 }
 
-setup_volta() {
+setup_pnpm() {
   cd "$HOME"
-  VOLTA_SHA256="fbdc4b8cb33fb6d19e5f07b22423265943d34e7e5c3d5a1efcecc9621854f9cb"
-  curl -O https://raw.githubusercontent.com/volta-cli/volta/v2.0.2/dev/unix/volta-install.sh
-  echo "${VOLTA_SHA256}  volta-install.sh" | sha256sum -c -
-  bash volta-install.sh && rm volta-install.sh
+  PNPM_SHA256="1bf54cf5560709ca7bd09e0676ffa6ce3ddd3db843258cbf74e67a72b783a846"
+  curl -Lo pnpm-install.sh https://github.com/pnpm/get.pnpm.io/releases/download/installer-febc5a15277b/install.sh
+  echo "${PNPM_SHA256}  pnpm-install.sh" | sha256sum -c -
+  sh pnpm-install.sh && rm pnpm-install.sh
 }
 
 setup_node() {
-  export PATH="$HOME/.volta/bin:$PATH"
-  volta install node@lts pnpm
+  export PATH="$HOME/.local/share/pnpm/bin:$PATH"
+  pnpm runtime set node lts -g
 }
 
 setup_dev() {
   setup_git
   install_dev
   setup_rust
-  setup_volta
+  setup_pnpm
   setup_node
 }
 
