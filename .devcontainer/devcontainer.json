@@ -1,0 +1,35 @@
+{
+  "name": "Rust",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "hostRequirements": {
+    "gpu": "optional"
+  },
+  "features": {
+    "./features/docker-in-docker": {}
+  },
+  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.codex\"",
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind",
+    "source=${localEnv:HOME}/.codex,target=/home/vscode/.codex,type=bind"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "CODEX_HOME": "/home/vscode/.codex"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "git.terminalGitEditor": true
+      },
+      "extensions": [
+        "anthropic.claude-code",
+        "openai.chatgpt",
+        "rust-lang.rust-analyzer"
+      ]
+    }
+  },
+  "postCreateCommand": ".devcontainer/scripts/setup-devcontainer.sh",
+  "remoteUser": "vscode"
+}

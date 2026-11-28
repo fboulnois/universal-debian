@@ -1,0 +1,11 @@
+{
+  "id": "docker-in-docker",
+  "version": "1.0.0",
+  "name": "Docker in Docker (minimal)",
+  "privileged": true,
+  "entrypoint": "/usr/local/share/docker-init.sh",
+  "mounts": [
+    { "source": "dind-docker-${devcontainerId}",     "target": "/var/lib/docker",     "type": "volume" },
+    { "source": "dind-containerd-${devcontainerId}", "target": "/var/lib/containerd", "type": "volume" }
+  ]
+}
