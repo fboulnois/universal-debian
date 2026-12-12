@@ -91,6 +91,14 @@ disable_unprivileged_userns() {
   fi
 }
 
+link_wsl_containerd_root() {
+  # preserve docker images and containers when wsl boots without systemd
+  if grep -qi microsoft /proc/sys/kernel/osrelease && [ ! -e /var/lib/containerd ]; then
+    sudo mkdir -p /var/lib/docker/containerd/daemon
+    sudo ln -s /var/lib/docker/containerd/daemon /var/lib/containerd
+  fi
+}
+
 install_docker() {
   cd "$HOME"
   DOCKER_SHA256="1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570"
@@ -106,6 +114,7 @@ install_docker() {
 setup_docker() {
   install_docker_prereqs
   disable_unprivileged_userns
+  link_wsl_containerd_root
   install_docker
   sudo service docker restart
 }
