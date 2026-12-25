@@ -176,9 +176,16 @@ command = "service docker start"
 EOF
 }
 
+restart_wsl() {
+  echo "Restarting WSL in 5 seconds (Ctrl+C to cancel)"
+  sleep 5
+  wsl.exe --shutdown
+}
+
 setup_wsl() {
   setup_ln
   config_wsl
+  restart_wsl
 }
 
 ##
